@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Percent Duo</title>
+  <style>
+    :root{
+      --bg: #0b0f19;
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.10);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.65);
+      --stroke: rgba(255,255,255,.14);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 10%, #1a2a5a 0%, transparent 55%),
+                  radial-gradient(900px 700px at 80% 20%, #4b1d4a 0%, transparent 50%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display:flex;
+      justify-content:center;
+    }
+
+    /* Phone frame */
+    .phone{
+      width: min(430px, 100%);
+      padding: 18px 16px 100px;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-top: 10px;
+      margin-bottom: 16px;
+    }
+
+    .title{
+      line-height:1.1;
+    }
+    .title h1{
+      margin:0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+    .title p{
+      margin:6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pill{
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card{
+      background: linear-gradient(180deg, var(--card2), var(--card));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin-bottom: 14px;
+    }
+
+    label{
+      display:block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .inputWrap{
+      position:relative;
+    }
+
+    .currency{
+      position:absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 18px;
+      pointer-events:none;
+    }
+
+    input{
+      width:100%;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      padding: 14px 14px 14px 34px;
+      font-size: 20px;
+      font-weight: 750;
+      outline: none;
+    }
+    input:focus{
+      border-color: rgba(255,255,255,.28);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .result{
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+    }
+
+    .result .k{
+      font-size: 13px;
+      color: var(--muted);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .badge{
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      color: var(--muted);
+      background: rgba(255,255,255,.05);
+    }
+
+    .result .v{
+      margin-top: 8px;
+      font-size: 22px;
+      font-weight: 850;
+      letter-spacing: .2px;
+    }
+
+    .hint{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Bottom bar */
+    .bottomBar{
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display:flex;
+      justify-content:center;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,.55) 35%, rgba(0,0,0,.75));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .barInner{
+      width: min(430px, 100%);
+      display:flex;
+      gap: 10px;
+    }
+
+    button{
+      flex:1;
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 12px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor:pointer;
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+    }
+    button:active{ transform: translateY(1px); }
+
+    .primary{
+      background: rgba(255,255,255,.14);
+      border-color: rgba(255,255,255,.22);
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 88px;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.7);
+      border: 1px solid rgba(255,255,255,.16);
+      color: rgba(255,255,255,.9);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .2s ease;
+    }
+    .toast.show{ opacity: 1; }
+  </style>
+</head>
+
+<body>
+  <div class="phone">
+    <header>
+      <div class="title">
+        <h1>Percent Duo</h1>
+        <p>Enter once • Get 17% and 8% instantly</p>
+      </div>
+      <div class="pill">Money format</div>
+    </header>
+
+    <div class="card">
+      <label for="amount">Amount</label>
+      <div class="inputWrap">
+        <div class="currency">$</div>
+        <input id="amount" type="number" inputmode="decimal" placeholder="0.00" />
+      </div>
+      <div class="hint">Tip: you can type 250 or 250.75 — results will show $0.00 style.</div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="result">
+          <div class="k">
+            <span>17% result</span>
+            <span class="badge">0.17×</span>
+          </div>
+          <div class="v" id="p17">$0.00</div>
+        </div>
+
+        <div class="result">
+          <div class="k">
+            <span>8% result</span>
+            <span class="badge">0.08×</span>
+          </div>
+          <div class="v" id="p8">$0.00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomBar">
+    <div class="barInner">
+      <button id="clearBtn">Clear</button>
+      <button class="primary" id="copyBtn">Copy both</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const input = document.getElementById("amount");
+    const p17 = document.getElementById("p17");
+    const p8  = document.getElementById("p8");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyBtn  = document.getElementById("copyBtn");
+    const toast    = document.getElementById("toast");
+
+    function money(n){
+      return n.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function update(){
+      const raw = input.value;
+      const val = Number(raw);
+      if (!raw || Number.isNaN(val)) {
+        p17.textContent = "$0.00";
+        p8.textContent = "$0.00";
+        return;
+      }
+      p17.textContent = money(val * 0.17);
+      p8.textContent  = money(val * 0.08);
+    }
+
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 900);
+    }
+
+    input.addEventListener("input", update);
+
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      update();
+      input.focus();
+      showToast("Cleared");
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = `Amount: ${input.value || "0"}\n17%: ${p17.textContent}\n8%: ${p8.textContent}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied!");
+      } catch {
+        // Fallback if clipboard is blocked
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied!");
+      }
+    });
+
+    // Optional: allow sharing a link with a prefilled amount, e.g. ?amount=250.75
+    const params = new URLSearchParams(location.search);
+    const preset = params.get("amount");
+    if (preset) {
+      input.value = preset;
+      update();
+    } else {
+      update();
+    }
+  </script>
+</body>
+</html>
